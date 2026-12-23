@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>GreenGrid Energy Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>GreenGrid Energy</h1>
+    <p>Solar Farm Operations and Reliability Portal</p>
+</header>
+
+<main>
+
+    <h2>Solar Operations Dashboard</h2>
+
+    <section class="summary">
+
+        <div class="card">
+            <h3>Total Facilities</h3>
+            <h1>{{ total_facilities }}</h1>
+        </div>
+
+        <div class="card">
+            <h3>Total Generation</h3>
+            <h1>{{ total_generation }} kW</h1>
+        </div>
+
+        <div class="card">
+            <h3>Offline Facilities</h3>
+            <h1>{{ offline_count }}</h1>
+        </div>
+
+    </section>
+
+    <h2>Solar Farm Status</h2>
+
+    <div class="table-wrapper">
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Solar Facility</th>
+                    <th>Generation</th>
+                    <th>Target</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for farm in farms %}
+
+                <tr>
+                    <td>{{ farm.name }}</td>
+                    <td>{{ farm.generation }} kW</td>
+                    <td>{{ farm.target }} kW</td>
+
+                    <td>
+                        <span class="status {{ farm.status|lower }}">
+                            {{ farm.status }}
+                        </span>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+    <section class="app-info">
+        <p>Application Version: {{ version }}</p>
+        <p>
+            Application Health:
+            <span id="app-health">Checking...</span>
+        </p>
+    </section>
+
+</main>
+
+<script>
+async function checkHealth() {
+    const indicator = document.getElementById("app-health");
+
+    try {
+        const response = await fetch("/health");
+
+        if (!response.ok) {
+            throw new Error("Health check failed");
+        }
+
+        const data = await response.json();
+
+        indicator.textContent = data.status;
+    } catch (error) {
+        indicator.textContent = "Unhealthy";
+    }
+}
+
+checkHealth();
+setInterval(checkHealth, 30000);
+</script>
+
+</body>
+</html>
