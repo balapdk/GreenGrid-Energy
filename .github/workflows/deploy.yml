@@ -76,17 +76,18 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # FIXED: Docker repository name is lowercase
       - name: Build and Push Docker Image
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}:latest
-            ghcr.io/${{ github.repository }}:${{ github.sha }}
+            ghcr.io/balapdk/greengrid-energy:latest
+            ghcr.io/balapdk/greengrid-energy:${{ github.sha }}
 
       - name: Publishing Completed
         run: |
           echo "GreenGrid Docker image published successfully!"
-          echo "Repository: ${{ github.repository }}"
+          echo "Image: ghcr.io/balapdk/greengrid-energy:latest"
           echo "Commit: ${{ github.sha }}"
